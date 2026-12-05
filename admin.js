@@ -203,6 +203,7 @@ async function buildPhotoEditors() {
   previewUrls = [];
   for (let index = 0; index < 4; index++) {
     const photo = content.photos[index] || defaultContent.photos[index];
+    const hostedPhoto = photo.src || defaultContent.photos[index].src;
     const card = document.createElement("article");
     card.className = "photo-editor";
     card.dataset.photoIndex = String(index);
@@ -247,7 +248,7 @@ async function buildPhotoEditors() {
     container.appendChild(card);
 
     const savedMedia = await BirthdayWorldStore.getMedia(`photo-${index + 1}`);
-    const initialUrl = savedMedia ? URL.createObjectURL(savedMedia.blob) : "";
+    const initialUrl = savedMedia ? URL.createObjectURL(savedMedia.blob) : hostedPhoto;
     if (savedMedia) previewUrls.push(initialUrl);
     setImagePreview(image, placeholder, initialUrl);
 
@@ -279,8 +280,8 @@ async function buildPhotoEditors() {
     resetPhoto.addEventListener("click", async () => {
       try {
         await BirthdayWorldStore.removeMedia(`photo-${index + 1}`);
-        setImagePreview(image, placeholder, "");
-        saveStatus.textContent = `Photo ${index + 1} removed. Upload a replacement here whenever you like.`;
+        setImagePreview(image, placeholder, hostedPhoto);
+        saveStatus.textContent = `Photo ${index + 1} removed. The bundled default is showing.`;
       } catch (error) {
         saveStatus.textContent = `Could not remove photo: ${error.message}`;
       }

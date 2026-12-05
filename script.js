@@ -91,10 +91,15 @@ async function applySiteContent(content) {
     image.alt = photo.title;
     applyImageCrop(image, photo.crop);
     const savedPhoto = await BirthdayWorldStore.getMedia(`photo-${index + 1}`);
+    const defaultPhoto = BirthdayWorldStore.DEFAULT_CONTENT.photos[index];
     if (savedPhoto) {
       const url = URL.createObjectURL(savedPhoto.blob);
       photoObjectUrls.push(url);
       image.src = url;
+      image.style.display = "";
+      photoWrap.classList.remove("photo-placeholder");
+    } else if (photo.src || (defaultPhoto && defaultPhoto.src)) {
+      image.src = photo.src || defaultPhoto.src;
       image.style.display = "";
       photoWrap.classList.remove("photo-placeholder");
     } else {
@@ -242,7 +247,8 @@ async function renderFlashback(memoryCards, content) {
     items = [];
     for (const [index, card] of memoryCards.entries()) {
       const photo = await BirthdayWorldStore.getMedia(`photo-${index + 1}`);
-      let src = "";
+      const defaultPhoto = BirthdayWorldStore.DEFAULT_CONTENT.photos[index];
+      let src = content.photos[index].src || (defaultPhoto && defaultPhoto.src) || "";
       if (photo) {
         src = URL.createObjectURL(photo.blob);
         carouselObjectUrls.push(src);

@@ -11,10 +11,10 @@
     welcomeSubtitle: "my world & everything",
     welcomeCopy: "Today, every little sparkle is here to celebrate you.",
     photos: [
-      { title: "That smile", caption: "The smile I adore ♡", note: "The smile I could never get tired of.", crop: { x: 50, y: 50, zoom: 1 } },
-      { title: "A favourite day", caption: "A day to keep ✧", note: "One of my favourite days, with my favourite person.", crop: { x: 50, y: 50, zoom: 1 } },
-      { title: "A little moment", caption: "Just us ♡", note: "A little moment that means a lot to me.", crop: { x: 50, y: 50, zoom: 1 } },
-      { title: "Replay this", caption: "Replay, please ✿", note: "If I could replay one moment, this would be on the list.", crop: { x: 50, y: 50, zoom: 1 } }
+      { title: "That smile", caption: "The smile I adore ♡", note: "The smile I could never get tired of.", src: "./assests/photo1.jpg", crop: { x: 50, y: 50, zoom: 1 } },
+      { title: "A favourite day", caption: "A day to keep ✧", note: "One of my favourite days, with my favourite person.", src: "./assests/20260711_100802.jpg", crop: { x: 50, y: 50, zoom: 1 } },
+      { title: "A little moment", caption: "Just us ♡", note: "A little moment that means a lot to me.", src: "./assests/20260124_171610.jpg", crop: { x: 50, y: 50, zoom: 1 } },
+      { title: "Replay this", caption: "Replay, please ✿", note: "If I could replay one moment, this would be on the list.", src: "./assests/20260124_171429.jpg", crop: { x: 50, y: 50, zoom: 1 } }
     ],
     carouselCrops: {},
     quizIntro: "Ready for a tiny relationship quiz?",
