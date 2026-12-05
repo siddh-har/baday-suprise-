@@ -123,11 +123,6 @@ async function applySiteContent(content) {
   mischiefCard.querySelector("h3 + p").textContent = content.birthdayQuestion;
   document.getElementById("yesButton").textContent = content.yesLabel;
   document.getElementById("noButton").textContent = content.noLabel;
-  document.getElementById("giftTitle").textContent = content.giftTitle;
-  document.getElementById("giftIntro").textContent = content.giftIntro;
-  const giftButton = document.getElementById("giftButton");
-  giftButton.setAttribute("aria-label", `Open ${content.giftTitle}`);
-  giftButton.innerHTML = '🎀<span>Tap to open</span>';
   setSplitHeading(document.querySelector(".final-note h2"), content.finalTitle, content.finalEmphasis);
   document.querySelector(".final-note > p:not(.eyebrow):not(.signature)").textContent = content.finalMessage;
   document.querySelector(".final-note .signature").textContent = content.signature;
@@ -438,37 +433,8 @@ document.addEventListener("keydown", e => {
 const heartField = document.getElementById("heartField");
 const scoreDisplay = document.getElementById("heartScore");
 const heartMessage = document.getElementById("heartMessage");
-const giftPromptModal = document.getElementById("giftPromptModal");
-const openBirthdayGiftButton = document.getElementById("openBirthdayGift");
 let score = 0;
 let heartTimer = null;
-function openGiftPrompt() {
-  giftPromptModal.classList.add("open");
-  giftPromptModal.setAttribute("aria-hidden", "false");
-  openBirthdayGiftButton.focus();
-}
-function closeGiftPrompt() {
-  if (!giftPromptModal.classList.contains("open")) return;
-  giftPromptModal.classList.remove("open");
-  giftPromptModal.setAttribute("aria-hidden", "true");
-  document.getElementById("startHearts").focus();
-}
-giftPromptModal.querySelectorAll("[data-close-gift-prompt]").forEach(element => {
-  element.addEventListener("click", closeGiftPrompt);
-});
-openBirthdayGiftButton.addEventListener("click", () => {
-  closeGiftPrompt();
-  showPage("specials");
-  document.getElementById("giftButton").click();
-});
-document.addEventListener("keydown", event => {
-  if (!giftPromptModal.classList.contains("open")) return;
-  if (event.key === "Escape") closeGiftPrompt();
-  if (event.key === "Tab") {
-    event.preventDefault();
-    openBirthdayGiftButton.focus();
-  }
-});
 function spawnHeart() {
   heartField.querySelector(".game-instruction")?.remove();
   const heart = document.createElement("button");
@@ -486,7 +452,6 @@ function spawnHeart() {
       clearInterval(heartTimer);
       heartMessage.textContent = "You collected 10 hearts! Here's an unlimited supply of love. ♡";
       burstConfetti(45);
-      openGiftPrompt();
     } else if (!heartField.querySelector(".catch-heart")) spawnHeart();
   });
   heartField.appendChild(heart);
@@ -630,13 +595,6 @@ noButton.addEventListener("click", () => {
   document.getElementById("choiceMessage").textContent = "You chose Nope! ♡";
 });
 
-// Gift surprise
-document.getElementById("giftButton").addEventListener("click", () => {
-  document.getElementById("giftMessage").textContent = siteContent.giftMessage;
-  document.getElementById("giftButton").textContent = "💝";
-  burstConfetti(35);
-});
-
 function burstConfetti(count = 25) {
   const layer = document.getElementById("confettiLayer");
   const pieces = ["♡", "✦", "✿", "💗"];
@@ -662,8 +620,6 @@ document.getElementById("replayButton").addEventListener("click", () => {
   document.querySelector('[data-answer="start"]').addEventListener("click", resetQuiz);
   document.getElementById("quizFeedback").textContent = "";
   document.getElementById("choiceMessage").textContent = "";
-  document.getElementById("giftMessage").textContent = "";
-  document.getElementById("giftButton").innerHTML = '🎀<span>Tap to open</span>';
   noButton.style.left = "0px";
   noButton.style.top = "0px";
   showPage("welcome");

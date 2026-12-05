@@ -119,16 +119,12 @@ button:focus-visible { outline: 3px solid #d65d96; outline-offset: 4px; }
 .quiz-sticker span[hidden] { display: none; }
 .choice-area { min-height: 55px; display: flex; justify-content: center; align-items: center; gap: 12px; position: relative; }
 .no-button { border: 1px solid #edc4d5; background: white; color: #a56d87; border-radius: 999px; padding: 12px 18px; }
-.gift-box { border: 0; background: #fff0f6; border-radius: 18px; padding: 12px 20px; font-size: 34px; color: #d56e9b; transition: transform .2s; }
-.gift-box:hover { transform: rotate(-8deg) scale(1.08); }
-.gift-box span { display: block; font-size: 10px; color: #a56d87; }
 .final-note { width: min(900px, 100%); text-align: center; border-radius: 28px; padding: 30px; margin: 28px auto 0; }
 .page-finale { width: min(1120px, 100%); margin: 0 auto; justify-content: center; position: relative; }
 .page-special { width: min(1120px, 100%); margin: 0 auto; justify-content: center; position: relative; }
-.special-grid { width: min(1000px, 100%); margin: 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: stretch; position: relative; z-index: 1; }
+.special-grid { width: min(520px, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: stretch; position: relative; z-index: 1; }
 .special-grid .fun-card { min-height: 330px; padding: clamp(24px, 4vw, 42px); display: flex; flex-direction: column; justify-content: flex-start; align-items: center; }
 .special-grid .choice-area { width: 100%; }
-.special-grid .gift-box { margin-top: 6px; }
 .page-special .page-heading { position: relative; z-index: 1; margin-bottom: 28px; }
 .page-special .page-actions { width: min(1000px, 100%); position: relative; z-index: 1; }
 .page-finale .page-heading { position: relative; z-index: 1; margin-bottom: 26px; }
@@ -182,12 +178,6 @@ button:focus-visible { outline: 3px solid #d65d96; outline-offset: 4px; }
 .modal-content img { width: 100%; max-height: 48vh; object-fit: cover; object-position: center 60%; border-radius: 14px; background: #ffeaf2; }
 .modal-content p:last-child { color: #94677e; line-height: 1.6; }
 #modalCaption { color: #98657d; font: 400 16px/1.7 'DM Sans', sans-serif; letter-spacing: 0; }
-.gift-prompt-content { width: min(560px, 100%); padding: clamp(30px, 7vw, 54px); }
-.gift-prompt-heart { font-size: 58px; line-height: 1; animation: popIn .35s both; }
-.gift-prompt-content h2 { margin: 10px 0; color: #92506f; font: 500 clamp(27px, 5vw, 38px)/1.2 var(--serif); }
-.gift-prompt-content p:not(.eyebrow) { color: #a27b8e; line-height: 1.7; }
-.gift-prompt-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; margin-top: 24px; }
-.gift-prompt-actions .text-button { color: #98657d; }
 .modal-close { position: absolute; right: 25px; top: 24px; border: 0; background: white; color: #a6577d; border-radius: 50%; width: 32px; height: 32px; font-size: 22px; z-index: 2; }
 .modal-close:hover { background: #fff0f6; transform: rotate(90deg); }
 #confettiLayer { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
@@ -210,7 +200,7 @@ button:focus-visible { outline: 3px solid #d65d96; outline-offset: 4px; }
   .special-grid .fun-card { min-height: 280px; }
   .finale-decor span:nth-child(3), .finale-decor span:nth-child(5) { display: none; }
   .music-control { top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
-  .music-button, .primary-button, .secondary-button, .text-button, .no-button, .answer-button, .gift-box { min-height: 44px; }
+  .music-button, .primary-button, .secondary-button, .text-button, .no-button, .answer-button { min-height: 44px; }
   .modal { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
   .modal-content { max-height: calc(100dvh - 24px); overflow-y: auto; }
   .modal-close { width: 44px; height: 44px; }
@@ -236,7 +226,7 @@ button:focus-visible { outline: 3px solid #d65d96; outline-offset: 4px; }
   .welcome-card { padding-top: 24px; padding-bottom: 24px; }
   .big-heart { margin-top: 8px; }
   .page-heading { margin-bottom: 20px; }
-  .fun-grid, .special-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fun-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .special-grid .fun-card { min-height: 230px; }
 }
 @media (max-height: 620px) and (min-width: 761px) {
