@@ -12,6 +12,7 @@ let quizStickerRequest = 0;
 let musicStart = 0;
 let musicEnd = 0;
 let musicShouldPlay = false;
+let musicSourceVersion = 0;
 let birthdayShowerTimer = null;
 music.src = BirthdayWorldStore.DEFAULT_CONTENT.musicSrc;
 
@@ -137,8 +138,11 @@ async function applySiteContent(content) {
     : content.musicSrc || BirthdayWorldStore.DEFAULT_CONTENT.musicSrc;
   const nextMusicUrl = new URL(nextMusicSource, document.baseURI).href;
   const sourceChanged = music.src !== nextMusicUrl;
-  const resumeMusic = musicShouldPlay && !music.paused;
-  if (sourceChanged) music.pause();
+  const resumeMusic = musicShouldPlay;
+  if (sourceChanged) {
+    musicSourceVersion++;
+    music.pause();
+  }
   if (musicObjectUrl) URL.revokeObjectURL(musicObjectUrl);
   musicObjectUrl = savedMusic ? nextMusicSource : null;
 
@@ -322,17 +326,33 @@ document.querySelectorAll("[data-go]").forEach(button => {
 
 async function startMusic() {
   musicShouldPlay = true;
+  const sourceVersion = musicSourceVersion;
+  const attemptedSource = music.src;
   try {
     await music.play();
+    if (sourceVersion !== musicSourceVersion) return;
     updateMusicButton(true);
   } catch (error) {
-    musicShouldPlay = false;
-    if (error.name === "NotAllowedError") {
+    if (sourceVersion !== musicSourceVersion || attemptedSource !== music.src) return;
+    if (error && error.name === "NotAllowedError") {
+      musicShouldPlay = false;
       updateMusicButton(false);
-    } else {
-      console.error("Could not play the background song.", error);
-      updateMusicButton(false, true);
+      return;
     }
+    if (musicObjectUrl) {
+      console.error("Could not play the browser-saved song; trying the bundled default.", error);
+      music.pause();
+      URL.revokeObjectURL(musicObjectUrl);
+      musicObjectUrl = null;
+      musicSourceVersion++;
+      music.src = BirthdayWorldStore.DEFAULT_CONTENT.musicSrc;
+      music.load();
+      await startMusic();
+      return;
+    }
+    musicShouldPlay = false;
+    console.error("Could not play the background song.", error);
+    updateMusicButton(false, true);
   }
 }
 
