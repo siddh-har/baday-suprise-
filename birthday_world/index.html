@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffe8f1">
+  <meta name="description" content="A little birthday universe made with love, full of memories, games, and tiny surprises.">
+  <title>A Little World for You ♡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="music-control">
+    <button id="musicToggle" class="music-button" type="button" aria-label="Turn music on" aria-pressed="false">♫ <span>Music off</span></button>
+  </div>
+  <audio id="birthdayMusic" preload="none"></audio>
+
+  <main>
+    <!-- PAGE 1: WELCOME -->
+    <section id="welcome" class="page page-welcome active">
+      <div id="birthdayShower" class="birthday-shower" aria-hidden="true"></div>
+      <div class="floating-decor" aria-hidden="true">
+        <span>♡</span><span>✦</span><span>♡</span><span>✧</span><span>♡</span><span>✦</span>
+      </div>
+      <div class="welcome-card glass">
+        <p class="eyebrow reveal">A tiny universe, made just for you</p>
+        <div class="big-heart reveal" aria-hidden="true">♡</div>
+        <h1 class="hero-title reveal">Happy Birthday,<br><em>my world & everything</em></h1>
+        <p class="hero-copy reveal">Today, every little sparkle is here to celebrate you.</p>
+        <button class="primary-button reveal" data-go="memories">Come inside <span>♡</span></button>
+        <p class="tiny-note reveal">made with a little extra love</p>
+      </div>
+      <div class="bottom-doodle" aria-hidden="true">♡ &nbsp; ✧ &nbsp; ♡</div>
+      <a class="admin-entry" href="admin.html">Admin studio</a>
+    </section>
+
+    <!-- PAGE 2: MEMORIES -->
+    <section id="memories" class="page page-memories">
+      <header class="page-heading">
+        <p class="eyebrow">Chapter one · the little things</p>
+        <h2>Our little <em>universe</em></h2>
+        <p>Some moments deserve their own little corner of the world.</p>
+      </header>
+      <div class="memory-grid">
+        <button class="memory-card tilt-left" data-caption="The smile I could never get tired of." data-title="That smile">
+          <span class="photo-wrap photo-placeholder"><img alt="That smile"><span class="photo-hint">add photo 01 in Admin</span></span>
+          <span class="memory-caption">The smile I adore ♡</span>
+        </button>
+        <button class="memory-card tilt-right" data-caption="One of my favourite days, with my favourite person." data-title="A favourite day">
+          <span class="photo-wrap photo-placeholder"><img alt="A favourite day"><span class="photo-hint">add photo 02 in Admin</span></span>
+          <span class="memory-caption">A day to keep ✧</span>
+        </button>
+        <button class="memory-card tilt-right" data-caption="A little moment that means a lot to me." data-title="A little moment">
+          <span class="photo-wrap photo-placeholder"><img alt="A little moment"><span class="photo-hint">add photo 03 in Admin</span></span>
+          <span class="memory-caption">Just us ♡</span>
+        </button>
+        <button class="memory-card tilt-left" data-caption="If I could replay one moment, this would be on the list." data-title="Replay this">
+          <span class="photo-wrap photo-placeholder"><img alt="Replay this"><span class="photo-hint">add photo 04 in Admin</span></span>
+          <span class="memory-caption">Replay, please ✿</span>
+        </button>
+      </div>
+      <p class="memory-footnote">Tap a photo to open a little note.</p>
+      <div class="page-actions">
+        <button class="text-button" data-go="welcome">← Back</button>
+        <button class="primary-button" data-go="fun">Next little adventure <span>♡</span></button>
+      </div>
+    </section>
+
+    <!-- PAGE 3: GAMES -->
+    <section id="fun" class="page page-fun">
+      <header class="page-heading">
+        <p class="eyebrow">Chapter two · absolutely serious business</p>
+        <h2>The <em>fun zone</em></h2>
+        <p>Catch some love and see how well you know us.</p>
+      </header>
+
+      <div class="fun-grid">
+        <article class="fun-card game-card">
+          <div class="fun-icon">♡</div>
+          <h3>Catch some love</h3>
+          <p>Tap the floating hearts and collect 10. You can do it!</p>
+          <div class="score-line">Hearts collected: <strong id="heartScore">0</strong>/10</div>
+          <div id="heartField" class="heart-field" aria-label="Heart catching game">
+            <span class="game-instruction">Tap the hearts!</span>
+          </div>
+          <button id="startHearts" class="secondary-button">Start the game</button>
+          <p id="heartMessage" class="game-message" aria-live="polite"></p>
+        </article>
+
+        <article class="fun-card quiz-card">
+          <div class="fun-icon">✿</div>
+          <h3>How well do you know us?</h3>
+          <p id="quizQuestion">Ready for a tiny relationship quiz?</p>
+          <div id="quizAnswers" class="quiz-answers">
+            <button class="answer-button" data-answer="start">Let's go!</button>
+          </div>
+          <p id="quizFeedback" class="game-message" aria-live="polite"></p>
+          <div id="quizSticker" class="quiz-sticker" hidden aria-live="polite">
+            <img id="quizStickerImage" alt="">
+            <span id="quizStickerDefault" aria-hidden="true"></span>
+          </div>
+        </article>
+
+      </div>
+      <div class="page-actions">
+        <button class="text-button" data-go="memories">← Our memories</button>
+        <button class="primary-button" data-go="specials">More birthday fun <span>♡</span></button>
+      </div>
+    </section>
+
+    <!-- PAGE 4: BIRTHDAY SURPRISES -->
+    <section id="specials" class="page page-special">
+      <div class="finale-decor" aria-hidden="true">
+        <span>♡</span><span>✦</span><span>✧</span><span>♡</span><span>✿</span>
+      </div>
+      <header class="page-heading">
+        <p class="eyebrow">Chapter three · birthday privileges</p>
+        <h2>A little birthday <em>mischief</em></h2>
+        <p>One very important question, and one tiny surprise just for you.</p>
+      </header>
+      <div class="special-grid">
+        <article class="fun-card mischief-card">
+          <div class="fun-icon">♡</div>
+          <h3>One very important question</h3>
+          <p>Do you accept that you are the birthday princess today?</p>
+          <div class="choice-area">
+            <button id="yesButton" class="secondary-button">Obviously yes</button>
+            <button id="noButton" class="no-button">Nope</button>
+          </div>
+          <p id="choiceMessage" class="game-message" aria-live="polite"></p>
+        </article>
+
+        <article class="fun-card gift-card">
+          <div class="fun-icon">🎁</div>
+          <h3 id="giftTitle">A tiny surprise</h3>
+          <p id="giftIntro">There's one more thing with your name on it.</p>
+          <button id="giftButton" class="gift-box" aria-label="Open birthday gift">🎀<span>Tap to open</span></button>
+          <p id="giftMessage" class="game-message" aria-live="polite"></p>
+        </article>
+      </div>
+      <div class="page-actions">
+        <button class="text-button" data-go="fun">← Back to the fun zone</button>
+        <button class="primary-button" data-go="finale">One last thing <span>♡</span></button>
+      </div>
+    </section>
+
+    <!-- PAGE 5: BIRTHDAY WISH -->
+    <section id="finale" class="page page-finale">
+      <div class="finale-decor" aria-hidden="true">
+        <span>♡</span><span>✦</span><span>✧</span><span>♡</span><span>✿</span>
+      </div>
+      <header class="page-heading">
+        <p class="eyebrow">Chapter four · from my heart</p>
+        <h2>A little note, just for <em>you</em></h2>
+        <p>A few words to take with you into your next trip around the sun.</p>
+      </header>
+      <div class="final-note glass">
+        <div class="final-note-heart" aria-hidden="true">♡</div>
+        <p class="eyebrow">One last thing</p>
+        <h2>You're my favourite <em>plot twist.</em></h2>
+        <section class="flashback" aria-label="Our memories on a camera roll">
+          <div class="flashback-heading">
+            <span class="eyebrow">Little moments, on repeat</span>
+            <span class="flashback-counter" id="flashbackCounter">A camera roll of us ♡</span>
+          </div>
+          <div class="flashback-window">
+            <div class="flashback-track" id="flashbackTrack" aria-live="off"></div>
+          </div>
+          <p class="flashback-hint">A little rewind through some favourite moments ✨</p>
+        </section>
+        <p>I hope this year brings you the kind of happiness you give to the people around you. Keep shining, keep laughing, and never forget how loved you are.</p>
+        <p class="signature">Always cheering for you ♡</p>
+      </div>
+      <div class="page-actions">
+        <button class="text-button" data-go="specials">← Back to the surprises</button>
+        <button class="primary-button" id="replayButton">Start again ↺</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="photoModal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-content glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" data-close-modal aria-label="Close">×</button>
+      <img id="modalImage" alt="Selected memory">
+      <p class="eyebrow" id="modalTitle">A little memory</p>
+      <p id="modalCaption"></p>
+    </div>
+  </div>
+
+  <div id="giftPromptModal" class="modal gift-prompt-modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-gift-prompt></div>
+    <div class="modal-content glass gift-prompt-content" role="dialog" aria-modal="true" aria-labelledby="giftPromptTitle">
+      <div class="gift-prompt-heart" aria-hidden="true">💗</div>
+      <p class="eyebrow">You collected all 10 hearts!</p>
+      <h2 id="giftPromptTitle">Ready for your birthday gift now?</h2>
+      <p>Your surprise is waiting just for you.</p>
+      <div class="gift-prompt-actions">
+        <button id="openBirthdayGift" class="primary-button" type="button">Yes, show me my gift ♡</button>
+        <button class="text-button" type="button" data-close-gift-prompt>Maybe later</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confettiLayer" aria-hidden="true"></div>
+  <script src="site-data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

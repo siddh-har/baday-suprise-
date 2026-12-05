@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffe8f1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Birthday World · Admin Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-page">
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="admin-header glass">
+    <a class="admin-brand" href="index.html">♡ <span>Birthday World</span></a>
+    <a class="text-button" href="index.html">Open birthday site ↗</a>
+  </header>
+
+  <main class="admin-shell">
+    <section id="authPanel" class="admin-panel glass">
+      <p class="eyebrow">Private editing on this browser</p>
+      <h1 id="authTitle">Admin studio</h1>
+      <p id="authIntro" class="admin-lead">Create an admin ID and password to manage your birthday site on this browser.</p>
+      <form id="authForm" class="admin-form">
+        <label>Admin ID<input id="adminId" name="adminId" autocomplete="username" required minlength="3"></label>
+        <label>Password<input id="adminPassword" name="adminPassword" type="password" autocomplete="current-password" required minlength="8"></label>
+        <button id="authSubmit" class="primary-button" type="submit">Create admin access</button>
+        <button id="resetLoginButton" class="text-button reset-login-button" type="button" hidden>Reset admin login for this browser</button>
+      </form>
+      <p class="security-note">This static-site login is only a local convenience. It cannot protect content from someone with access to this browser or its files. Your admin ID, password hash, edits, photos, and song stay in this browser.</p>
+      <p id="authStatus" class="admin-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="editorPanel" class="admin-editor" hidden>
+      <div class="editor-heading glass">
+        <div>
+          <p class="eyebrow">Your birthday website, your way</p>
+          <h1>Admin studio</h1>
+          <p class="admin-lead">Edit the words, memories, music, and games. Save changes to update the birthday site in this browser.</p>
+        </div>
+        <button id="logoutButton" class="text-button" type="button">Lock admin</button>
+      </div>
+
+      <div class="admin-notice" role="note">
+        <strong>Browser-local mode:</strong> edits are visible in this browser only. They do not update GitHub Pages or other visitors’ devices. Keep the same browser and site address to see your saved changes.
+      </div>
+
+      <form id="contentForm" class="admin-form">
+        <section class="admin-section glass">
+          <p class="eyebrow">Page one · welcome</p>
+          <h2>Welcome message</h2>
+          <div class="field-grid">
+            <label>Small intro<input name="welcomeEyebrow" required></label>
+            <label>Heading, first line<input name="welcomeTitle" required></label>
+            <label>Heading, script line<input name="welcomeSubtitle" required></label>
+            <label class="field-wide">Description<textarea name="welcomeCopy" rows="2" required></textarea></label>
+          </div>
+        </section>
+
+        <section class="admin-section glass">
+          <p class="eyebrow">Page two · memories</p>
+          <h2>Photos and captions</h2>
+          <p class="section-help">Upload each memory photo here, then drag it in the preview and adjust its zoom to fit the frame. Remove a saved photo to show its heart placeholder again. Photos are kept in this browser and no project assets are required.</p>
+          <div id="photoEditors" class="photo-editors"></div>
+        </section>
+
+        <section class="admin-section glass">
+          <p class="eyebrow">Page three · games</p>
+          <h2>Relationship quiz</h2>
+          <div class="field-grid">
+            <label>Quiz introduction<input name="quizIntro" required></label>
+            <label>Quiz completion message<input name="quizComplete" required></label>
+          </div>
+          <div id="quizEditors" class="quiz-editors"></div>
+          <button id="addQuestionButton" class="secondary-button" type="button">Add a question</button>
+          <div class="quiz-sticker-settings">
+            <h3>Quiz answer stickers</h3>
+            <p class="section-help">Upload stickers shown after an answer. One wrong-answer sticker is used for every incorrect answer.</p>
+            <div class="quiz-sticker-editors">
+              <div id="correctStickerEditor" class="quiz-sticker-editor"></div>
+              <div id="wrongStickerEditor" class="quiz-sticker-editor"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="admin-section glass">
+          <p class="eyebrow">Page four · surprises</p>
+          <h2>Birthday question and gift</h2>
+          <div class="field-grid">
+            <label class="field-wide">Birthday question<textarea name="birthdayQuestion" rows="2" required></textarea></label>
+            <label>Yes button<input name="yesLabel" required></label>
+            <label>No button<input name="noLabel" required></label>
+            <label class="field-wide">Yes response<textarea name="yesMessage" rows="2" required></textarea></label>
+            <label>Gift card title<input name="giftTitle" required></label>
+            <label>Gift card intro<input name="giftIntro" required></label>
+            <label class="field-wide">Gift reveal<textarea name="giftMessage" rows="3" required></textarea></label>
+          </div>
+        </section>
+
+        <section class="admin-section glass">
+          <p class="eyebrow">Page five · final note</p>
+          <h2>Your birthday wish</h2>
+          <div class="field-grid">
+            <label>Heading<input name="finalTitle" required></label>
+            <label>Script emphasis<input name="finalEmphasis" required></label>
+            <label class="field-wide">Message<textarea name="finalMessage" rows="3" required></textarea></label>
+            <label class="field-wide">Sign-off<input name="signature" required></label>
+          </div>
+          <div class="carousel-admin">
+            <h3>Flashback camera roll</h3>
+            <p class="section-help">Add several photos for the moving memory strip below your final-note heading. Drag each preview and adjust its zoom to frame it. When you add camera-roll photos, they play instead of the four Page 2 memories.</p>
+            <div class="media-controls">
+              <label class="file-picker">Add camera-roll photos<input id="carouselFiles" type="file" accept="image/*" multiple></label>
+              <span id="carouselStatus" class="media-status">Using the Page 2 memory photos.</span>
+            </div>
+            <div id="carouselEditors" class="carousel-editors"></div>
+            <label class="speed-control">Camera-roll speed
+              <select id="carouselSpeed" name="carouselSpeed" aria-describedby="carouselSpeedHelp" required>
+                <option value="8">Fast</option>
+                <option value="14">Gentle</option>
+                <option value="24">Slow</option>
+              </select>
+            </label>
+            <p id="carouselSpeedHelp" class="section-help speed-help">This single speed applies to the entire camera roll, not individual photos. Save changes to apply it to the birthday site.</p>
+          </div>
+        </section>
+
+        <section class="admin-section glass">
+          <p class="eyebrow">Soundtrack</p>
+          <h2>Background music</h2>
+          <p class="section-help">Choose an MP3 up to 25 MB. This is saved only in this browser.</p>
+          <div class="media-controls">
+            <label class="file-picker">Choose an MP3<input id="musicFile" type="file" accept="audio/mpeg,.mp3"></label>
+            <span id="musicStatus" class="media-status">No song added yet. Choose an MP3 here to enable background music.</span>
+            <button id="removeMusicButton" class="text-button" type="button">Remove saved song</button>
+          </div>
+          <div id="musicTrimControls" class="music-trim-controls" aria-describedby="musicTrimHelp">
+            <label>Start
+              <input id="musicStart" name="musicStart" type="range" min="0" max="0" step="0.1" disabled>
+              <span id="musicStartValue">0:00</span>
+            </label>
+            <label>End
+              <input id="musicEnd" name="musicEnd" type="range" min="0" max="0" step="0.1" disabled>
+              <span id="musicEndValue">0:00</span>
+            </label>
+            <p id="musicTrimHelp" class="section-help">Choose the part of the song to play. The selected section repeats while music is on.</p>
+            <p id="musicTrimSummary" class="section-help" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <div class="editor-actions glass">
+          <p id="saveStatus" class="admin-status" role="status" aria-live="polite"></p>
+          <div class="action-buttons">
+            <button id="resetButton" class="text-button" type="button">Reset site edits</button>
+            <button class="primary-button" type="submit">Save changes</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="site-data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
