@@ -13,6 +13,7 @@ let musicStart = 0;
 let musicEnd = 0;
 let musicShouldPlay = false;
 let birthdayShowerTimer = null;
+music.src = BirthdayWorldStore.DEFAULT_CONTENT.musicSrc;
 
 function stopBirthdayShower() {
   clearInterval(birthdayShowerTimer);
@@ -131,27 +132,33 @@ async function applySiteContent(content) {
   document.querySelector(".final-note .signature").textContent = content.signature;
 
   const savedMusic = await BirthdayWorldStore.getMedia("birthday-music");
-  if (savedMusic) {
-    const url = URL.createObjectURL(savedMusic.blob);
-    musicShouldPlay = false;
-    music.pause();
-    if (musicObjectUrl) URL.revokeObjectURL(musicObjectUrl);
-    musicObjectUrl = url;
-    music.src = url;
-    music.addEventListener("loadedmetadata", () => {
-      const start = Math.min(musicStart, Math.max(0, music.duration - 0.1));
-      musicStart = start;
-      if (music.currentTime < start || music.currentTime >= getMusicEnd()) music.currentTime = start;
-    }, { once: true });
+  const nextMusicSource = savedMusic
+    ? URL.createObjectURL(savedMusic.blob)
+    : content.musicSrc || BirthdayWorldStore.DEFAULT_CONTENT.musicSrc;
+  const nextMusicUrl = new URL(nextMusicSource, document.baseURI).href;
+  const sourceChanged = music.src !== nextMusicUrl;
+  const resumeMusic = musicShouldPlay && !music.paused;
+  if (sourceChanged) music.pause();
+  if (musicObjectUrl) URL.revokeObjectURL(musicObjectUrl);
+  musicObjectUrl = savedMusic ? nextMusicSource : null;
+
+  const syncMusicStart = () => {
+    if (!Number.isFinite(music.duration) || music.duration <= 0) return;
+    musicStart = Math.min(musicStart, Math.max(0, music.duration - 0.1));
+    if (music.currentTime < musicStart || music.currentTime >= getMusicEnd()) {
+      music.currentTime = musicStart;
+    }
+  };
+  if (sourceChanged) {
+    music.addEventListener("loadedmetadata", syncMusicStart, { once: true });
+    music.src = nextMusicSource;
     music.load();
-  } else if (musicObjectUrl) {
-    musicShouldPlay = false;
-    music.pause();
-    URL.revokeObjectURL(musicObjectUrl);
-    musicObjectUrl = null;
-    music.removeAttribute("src");
-    music.load();
+  } else if (music.readyState >= HTMLMediaElement.HAVE_METADATA) {
+    syncMusicStart();
+  } else {
+    music.addEventListener("loadedmetadata", syncMusicStart, { once: true });
   }
+  if (sourceChanged && resumeMusic) startMusic();
 }
 
 function getMusicEnd() {
@@ -289,9 +296,9 @@ async function refreshSiteContent() {
 }
 
 function updateMusicButton(isPlaying, unavailable = false) {
-  const label = unavailable ? "Add song" : isPlaying ? "Music on" : "Music off";
+  const label = unavailable ? "Music unavailable" : isPlaying ? "Music on" : "Music off";
   musicToggle.querySelector("span").textContent = label;
-  musicToggle.setAttribute("aria-label", unavailable ? "Background music is unavailable" : isPlaying ? "Turn music off" : "Turn music on");
+  musicToggle.setAttribute("aria-label", unavailable ? "Background music could not be loaded" : isPlaying ? "Turn music off" : "Turn music on");
   musicToggle.setAttribute("aria-pressed", String(isPlaying));
 }
 
@@ -309,20 +316,35 @@ function showPage(id) {
 document.querySelectorAll("[data-go]").forEach(button => {
   button.addEventListener("click", () => {
     showPage(button.dataset.go);
-    if (music.paused) startMusic();
+    if (music.paused && !musicShouldPlay) startMusic();
   });
 });
 
 async function startMusic() {
+  musicShouldPlay = true;
   try {
     await music.play();
-    musicShouldPlay = true;
     updateMusicButton(true);
-  } catch {
+  } catch (error) {
     musicShouldPlay = false;
-    updateMusicButton(false, true);
+    if (error.name === "NotAllowedError") {
+      updateMusicButton(false);
+    } else {
+      console.error("Could not play the background song.", error);
+      updateMusicButton(false, true);
+    }
   }
 }
+
+function startMusicOnFirstInteraction(event) {
+  document.removeEventListener("pointerdown", startMusicOnFirstInteraction);
+  document.removeEventListener("keydown", startMusicOnFirstInteraction);
+  if (event.target instanceof Element && event.target.closest("#musicToggle")) return;
+  if (music.paused && !musicShouldPlay) startMusic();
+}
+document.addEventListener("pointerdown", startMusicOnFirstInteraction, { once: true, passive: true });
+document.addEventListener("keydown", startMusicOnFirstInteraction, { once: true });
+
 musicToggle.addEventListener("click", async () => {
   if (music.paused) await startMusic();
   else {
@@ -340,10 +362,7 @@ music.addEventListener("timeupdate", () => {
 music.addEventListener("ended", () => {
   if (!musicShouldPlay) return;
   music.currentTime = musicStart;
-  music.play().catch(() => {
-    musicShouldPlay = false;
-    updateMusicButton(false, true);
-  });
+  startMusic();
 });
 
 // Memory photo modal

@@ -546,7 +546,7 @@ async function loadEditor() {
   const music = await BirthdayWorldStore.getMedia("birthday-music");
   document.getElementById("musicStatus").textContent = music
     ? `Saved song: ${music.name}`
-    : "No song added yet. Choose an MP3 here to enable background music.";
+    : "Using the bundled default song. Choose an MP3 to override it in this browser.";
   await loadMusicTrim(music);
   saveStatus.textContent = "";
 }
@@ -765,7 +765,7 @@ document.getElementById("musicFile").addEventListener("change", async event => {
 document.getElementById("removeMusicButton").addEventListener("click", async () => {
   try {
     await BirthdayWorldStore.removeMedia("birthday-music");
-    document.getElementById("musicStatus").textContent = "No saved song. Choose an MP3 here to enable background music.";
+    document.getElementById("musicStatus").textContent = "Saved song removed. The bundled default is now used.";
     await loadMusicTrim(null);
     saveStatus.textContent = "Saved song removed.";
   } catch (error) {

@@ -19,6 +19,7 @@
     carouselCrops: {},
     quizIntro: "Ready for a tiny relationship quiz?",
     quizComplete: "Quiz completed. You win: one imaginary crown 👑",
+    musicSrc: "./assests/song.mp3",
     musicStart: 0,
     musicEnd: 0,
     quiz: [
