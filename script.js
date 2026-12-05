@@ -279,14 +279,14 @@ async function renderFlashback(memoryCards, content) {
 }
 
 function showStorageWarning(error) {
-  console.error("Birthday World could not load browser-local admin content.", error);
+  console.error("Birthday World could not load shared site content.", error);
   let warning = document.querySelector(".site-storage-warning");
   if (!warning) {
     warning = document.createElement("p");
     warning.className = "site-storage-warning";
     warning.setAttribute("role", "status");
     warning.setAttribute("aria-live", "polite");
-    warning.textContent = "Saved admin changes could not load in this browser. The default birthday site is still available.";
+    warning.textContent = "Shared site data could not load. Check the Supabase setup and connection, then reload.";
     document.body.appendChild(warning);
   }
 }

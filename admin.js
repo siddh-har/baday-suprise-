@@ -4,25 +4,11 @@ const authForm = document.getElementById("authForm");
 const contentForm = document.getElementById("contentForm");
 const authStatus = document.getElementById("authStatus");
 const saveStatus = document.getElementById("saveStatus");
-const credentialKey = "birthday-world-admin-credentials-v1";
 const defaultContent = BirthdayWorldStore.DEFAULT_CONTENT;
-let authMode = "setup";
 let content = null;
 let previewUrls = [];
 let carouselPreviewUrls = [];
 let quizStickerPreviewUrls = [];
-
-function setAuthMode(mode) {
-  authMode = mode;
-  const isSetup = mode === "setup";
-  document.getElementById("authTitle").textContent = isSetup ? "Create your admin access" : "Welcome back";
-  document.getElementById("authIntro").textContent = isSetup
-    ? "Choose an admin ID and password for this browser."
-    : "Enter your admin ID and password to manage your birthday site.";
-  document.getElementById("authSubmit").textContent = isSetup ? "Create admin access" : "Open admin studio";
-  document.getElementById("adminPassword").autocomplete = isSetup ? "new-password" : "current-password";
-  document.getElementById("resetLoginButton").hidden = isSetup;
-}
 
 function showEditor() {
   authPanel.hidden = true;
@@ -34,20 +20,6 @@ function showAuth() {
   authPanel.hidden = false;
   authForm.reset();
   authStatus.textContent = "";
-}
-
-function digestPassword(password, salt) {
-  if (!window.crypto || !crypto.subtle) {
-    return Promise.reject(new Error("Admin setup needs a secure browser context. Open this site through Live Server or HTTPS."));
-  }
-  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${salt}:${password}`))
-    .then(hash => Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join(""));
-}
-
-function createSalt() {
-  const values = new Uint8Array(16);
-  crypto.getRandomValues(values);
-  return Array.from(values, byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function addField(parent, title, type, value, name, required) {
@@ -261,7 +233,7 @@ async function buildPhotoEditors() {
         return;
       }
       if (file.size > 12 * 1024 * 1024) {
-        saveStatus.textContent = "This photo is larger than 12 MB. Choose a smaller image for browser-local storage.";
+        saveStatus.textContent = "This photo is larger than 12 MB. Choose a smaller image.";
         picker.value = "";
         return;
       }
@@ -270,7 +242,7 @@ async function buildPhotoEditors() {
         const url = URL.createObjectURL(file);
         previewUrls.push(url);
         setImagePreview(image, placeholder, url);
-        saveStatus.textContent = `Photo ${index + 1} saved in this browser. Save text changes when ready.`;
+        saveStatus.textContent = `Photo ${index + 1} uploaded to the shared site.`;
       } catch (error) {
         saveStatus.textContent = `Could not save photo: ${error.message}`;
       }
@@ -501,7 +473,7 @@ async function buildQuizStickerEditors() {
       try {
         await BirthdayWorldStore.saveMedia(sticker.mediaId, file, file.name);
         showSticker(file);
-        saveStatus.textContent = `${sticker.title} saved in this browser.`;
+        saveStatus.textContent = `${sticker.title} uploaded to the shared site.`;
       } catch (error) {
         saveStatus.textContent = `Could not save sticker: ${error.message}`;
       }
@@ -546,7 +518,7 @@ async function loadEditor() {
   const music = await BirthdayWorldStore.getMedia("birthday-music");
   document.getElementById("musicStatus").textContent = music
     ? `Saved song: ${music.name}`
-    : "Using the bundled default song. Choose an MP3 to override it in this browser.";
+    : "Using the bundled default song. Choose an MP3 to override it for all visitors.";
   await loadMusicTrim(music);
   saveStatus.textContent = "";
 }
@@ -600,22 +572,20 @@ async function buildCarouselEditors() {
 authForm.addEventListener("submit", async event => {
   event.preventDefault();
   authStatus.textContent = "";
-  const id = document.getElementById("adminId").value.trim();
+  const email = document.getElementById("adminId").value.trim();
   const password = document.getElementById("adminPassword").value;
   try {
-    const raw = localStorage.getItem(credentialKey);
-    if (authMode === "setup") {
-      if (id.length < 3) throw new Error("Admin ID must be at least 3 characters.");
-      if (password.length < 8) throw new Error("Password must be at least 8 characters.");
-      if (raw) throw new Error("Admin access already exists in this browser. Refresh and sign in instead.");
-      const salt = createSalt();
-      const hash = await digestPassword(password, salt);
-      localStorage.setItem(credentialKey, JSON.stringify({ id: id.toLowerCase(), salt: salt, hash: hash }));
-    } else {
-      const credentials = raw && JSON.parse(raw);
-      if (!credentials || credentials.id !== id.toLowerCase()) throw new Error("Admin ID or password is incorrect.");
-      const hash = await digestPassword(password, credentials.salt);
-      if (hash !== credentials.hash) throw new Error("Admin ID or password is incorrect.");
+    await BirthdayWorldStore.signIn(email, password);
+    let isAdmin;
+    try {
+      isAdmin = await BirthdayWorldStore.isAdmin();
+    } catch (error) {
+      await BirthdayWorldStore.signOut();
+      throw error;
+    }
+    if (!isAdmin) {
+      await BirthdayWorldStore.signOut();
+      throw new Error("This account does not have permission to edit the birthday site.");
     }
     await loadEditor();
     showEditor();
@@ -624,21 +594,12 @@ authForm.addEventListener("submit", async event => {
   }
 });
 
-document.getElementById("logoutButton").addEventListener("click", showAuth);
-
-document.getElementById("resetLoginButton").addEventListener("click", () => {
-  if (!window.confirm("Reset only the admin login for this browser? Your saved website edits, photos, and song will stay untouched.")) return;
+document.getElementById("logoutButton").addEventListener("click", async () => {
   try {
-    const storedCredentials = JSON.parse(localStorage.getItem(credentialKey) || "null");
-    const savedId = document.getElementById("adminId").value.trim() || (storedCredentials && storedCredentials.id) || "";
-    localStorage.removeItem(credentialKey);
-    setAuthMode("setup");
-    document.getElementById("adminId").value = savedId;
-    document.getElementById("adminPassword").value = "";
-    document.getElementById("authStatus").textContent = "Admin login reset. Your saved site content is unchanged. Choose a password and create access again.";
-    document.getElementById("adminPassword").focus();
+    await BirthdayWorldStore.signOut();
+    showAuth();
   } catch (error) {
-    authStatus.textContent = `Could not reset admin access: ${error.message}`;
+    saveStatus.textContent = `Could not sign out: ${error.message}`;
   }
 });
 
@@ -688,7 +649,7 @@ contentForm.addEventListener("submit", async event => {
   try {
     await BirthdayWorldStore.saveContent(updatedContent);
     content = updatedContent;
-    saveStatus.textContent = "Saved. The birthday site is updated in this browser.";
+    saveStatus.textContent = "Saved. Changes are live for all visitors.";
   } catch (error) {
     saveStatus.textContent = `Could not save changes: ${error.message}`;
   }
@@ -718,7 +679,7 @@ document.getElementById("carouselFiles").addEventListener("change", async event 
   }
   const oversizedFile = files.find(file => file.size > 12 * 1024 * 1024);
   if (oversizedFile) {
-    saveStatus.textContent = `${oversizedFile.name} is over 12 MB. Choose smaller images for browser-local storage.`;
+    saveStatus.textContent = `${oversizedFile.name} is over 12 MB. Choose a smaller image.`;
     event.target.value = "";
     return;
   }
@@ -729,7 +690,7 @@ document.getElementById("carouselFiles").addEventListener("change", async event 
       await BirthdayWorldStore.saveMedia(id, file, file.name);
     }
     await buildCarouselEditors();
-    saveStatus.textContent = `${files.length} camera-roll photo${files.length === 1 ? "" : "s"} saved in this browser.`;
+    saveStatus.textContent = `${files.length} camera-roll photo${files.length === 1 ? "" : "s"} uploaded to the shared site.`;
   } catch (error) {
     saveStatus.textContent = `Could not save camera-roll photos: ${error.message}`;
   }
@@ -745,7 +706,7 @@ document.getElementById("musicFile").addEventListener("change", async event => {
     return;
   }
   if (file.size > 25 * 1024 * 1024) {
-    saveStatus.textContent = "This song is larger than 25 MB. Choose a smaller MP3 for browser-local storage.";
+    saveStatus.textContent = "This song is larger than 25 MB. Choose a smaller MP3.";
     event.target.value = "";
     return;
   }
@@ -755,7 +716,7 @@ document.getElementById("musicFile").addEventListener("change", async event => {
     content.musicEnd = 0;
     document.getElementById("musicStatus").textContent = `Saved song: ${file.name}`;
     await loadMusicTrim(await BirthdayWorldStore.getMedia("birthday-music"));
-    saveStatus.textContent = "Song saved in this browser.";
+    saveStatus.textContent = "Song uploaded to the shared site.";
   } catch (error) {
     saveStatus.textContent = `Could not save song: ${error.message}`;
   }
@@ -774,20 +735,28 @@ document.getElementById("removeMusicButton").addEventListener("click", async () 
 });
 
 document.getElementById("resetButton").addEventListener("click", async () => {
-  if (!window.confirm("Reset all website text, saved photos, and the saved song in this browser? This cannot be undone.")) return;
+  if (!window.confirm("Reset all website text, uploaded photos, and the uploaded song for every visitor? This cannot be undone.")) return;
   try {
     await BirthdayWorldStore.resetContent();
     await BirthdayWorldStore.resetMedia();
     await loadEditor();
-    saveStatus.textContent = "Site content reset to the project defaults.";
+    saveStatus.textContent = "Shared site content reset to the project defaults.";
   } catch (error) {
     saveStatus.textContent = `Could not reset site content: ${error.message}`;
   }
 });
 
-try {
-  const hasCredentials = Boolean(localStorage.getItem(credentialKey));
-  setAuthMode(hasCredentials ? "login" : "setup");
-} catch (error) {
-  authStatus.textContent = `Browser storage is unavailable: ${error.message}`;
-}
+(async function restoreAdminSession() {
+  try {
+    const session = await BirthdayWorldStore.getSession();
+    if (!session) return;
+    if (!(await BirthdayWorldStore.isAdmin())) {
+      await BirthdayWorldStore.signOut();
+      return;
+    }
+    await loadEditor();
+    showEditor();
+  } catch (error) {
+    authStatus.textContent = `Could not restore admin access: ${error.message}`;
+  }
+})();

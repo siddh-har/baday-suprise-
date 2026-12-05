@@ -1,9 +1,15 @@
 (function () {
-  const databaseName = "birthday-world-admin";
-  const databaseVersion = 1;
+  const config = window.BirthdayWorldSupabaseConfig;
+  if (!window.supabase || !config || !config.url || !config.publishableKey) {
+    throw new Error("Supabase client configuration is missing.");
+  }
+  const client = window.supabase.createClient(config.url, config.publishableKey);
   const contentKey = "site-content";
-  let databasePromise;
-  let channel;
+  const mediaTable = "site_media";
+  const storageBucket = "birthday-media";
+  const mediaCache = new Map();
+  let broadcastChannel;
+  let realtimeChannel;
 
   const defaultContent = {
     welcomeEyebrow: "A tiny universe, made just for you",
@@ -41,123 +47,176 @@
     carouselSpeed: 8
   };
 
-  function openDatabase() {
-    if (!window.indexedDB) {
-      return Promise.reject(new Error("This browser does not support local admin storage. Try a current version of Chrome, Edge, or Firefox."));
-    }
-    if (!databasePromise) {
-      databasePromise = new Promise((resolve, reject) => {
-        const request = indexedDB.open(databaseName, databaseVersion);
-        request.onupgradeneeded = () => {
-          const db = request.result;
-          if (!db.objectStoreNames.contains("content")) db.createObjectStore("content", { keyPath: "id" });
-          if (!db.objectStoreNames.contains("media")) db.createObjectStore("media", { keyPath: "id" });
-        };
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error || new Error("Could not open local admin storage."));
-        request.onblocked = () => reject(new Error("Local admin storage is blocked by another open site tab. Close extra tabs and reload this page."));
-      }).catch(error => {
-        databasePromise = null;
-        throw error;
-      });
-    }
-    return databasePromise;
-  }
-
-  function requestResult(request) {
-    return new Promise((resolve, reject) => {
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error || new Error("Local storage request failed."));
-    });
-  }
-
-  async function getRecord(storeName, id) {
-    const db = await openDatabase();
-    const transaction = db.transaction(storeName, "readonly");
-    const result = await requestResult(transaction.objectStore(storeName).get(id));
-    return result;
-  }
-
-  async function saveRecord(storeName, record) {
-    const db = await openDatabase();
-    await new Promise((resolve, reject) => {
-      const transaction = db.transaction(storeName, "readwrite");
-      transaction.objectStore(storeName).put(record);
-      transaction.oncomplete = resolve;
-      transaction.onerror = () => reject(transaction.error || new Error("Could not save your changes in this browser."));
-      transaction.onabort = () => reject(transaction.error || new Error("Saving your changes was cancelled."));
-    });
-  }
-
-  async function deleteRecord(storeName, id) {
-    const db = await openDatabase();
-    await new Promise((resolve, reject) => {
-      const transaction = db.transaction(storeName, "readwrite");
-      transaction.objectStore(storeName).delete(id);
-      transaction.oncomplete = resolve;
-      transaction.onerror = () => reject(transaction.error || new Error("Could not remove this saved item."));
-      transaction.onabort = () => reject(transaction.error || new Error("Removing this saved item was cancelled."));
-    });
-  }
-
   function announceUpdate() {
-    if ("BroadcastChannel" in window) {
-      if (!channel) channel = new BroadcastChannel("birthday-world-content");
-      channel.postMessage({ type: "content-updated" });
+    if (!("BroadcastChannel" in window)) return;
+    if (!broadcastChannel) broadcastChannel = new BroadcastChannel("birthday-world-content");
+    broadcastChannel.postMessage({ type: "content-updated" });
+  }
+
+  async function getMedia(id) {
+    if (mediaCache.has(id)) return mediaCache.get(id);
+    const request = (async () => {
+      const { data: metadata, error } = await client.from(mediaTable)
+        .select("id, object_path, name, created_at")
+        .eq("id", id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!metadata) return null;
+
+      const { data: blob, error: downloadError } = await client.storage
+        .from(storageBucket)
+        .download(metadata.object_path);
+      if (downloadError) throw downloadError;
+      return {
+        id: metadata.id,
+        blob: blob,
+        name: metadata.name,
+        createdAt: Date.parse(metadata.created_at) || 0
+      };
+    })();
+    mediaCache.set(id, request);
+    try {
+      const record = await request;
+      mediaCache.set(id, record);
+      return record;
+    } catch (error) {
+      mediaCache.delete(id);
+      throw error;
     }
+  }
+
+  async function refreshFromRemote(callback, event) {
+    if (event.table === mediaTable) mediaCache.clear();
+    callback();
   }
 
   const api = {
     DEFAULT_CONTENT: defaultContent,
     getContent: async function () {
-      const record = await getRecord("content", contentKey);
-      if (!record) return JSON.parse(JSON.stringify(defaultContent));
-      return Object.assign(JSON.parse(JSON.stringify(defaultContent)), record.value);
+      const { data, error } = await client.from("site_content")
+        .select("value")
+        .eq("id", contentKey)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return JSON.parse(JSON.stringify(defaultContent));
+      return Object.assign(JSON.parse(JSON.stringify(defaultContent)), data.value);
     },
     saveContent: async function (value) {
-      await saveRecord("content", { id: contentKey, value: value });
+      const { error } = await client.from("site_content").upsert({
+        id: contentKey,
+        value: value,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "id" });
+      if (error) throw error;
       announceUpdate();
     },
     resetContent: async function () {
-      await deleteRecord("content", contentKey);
+      const { error } = await client.from("site_content").delete().eq("id", contentKey);
+      if (error) throw error;
       announceUpdate();
     },
-    getMedia: async function (id) {
-      return getRecord("media", id);
-    },
+    getMedia: getMedia,
     listMedia: async function (prefix) {
-      const db = await openDatabase();
-      const transaction = db.transaction("media", "readonly");
-      const records = await requestResult(transaction.objectStore("media").getAll());
-      return records.filter(record => record.id.indexOf(prefix) === 0)
-        .sort((left, right) => (left.createdAt || 0) - (right.createdAt || 0) || left.id.localeCompare(right.id));
+      const { data, error } = await client.from(mediaTable)
+        .select("id")
+        .like("id", `${prefix}%`)
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      const records = await Promise.all(data.map(record => getMedia(record.id)));
+      return records.filter(Boolean)
+        .sort((left, right) => left.createdAt - right.createdAt || left.id.localeCompare(right.id));
     },
     saveMedia: async function (id, blob, name) {
-      const existing = await getRecord("media", id);
-      await saveRecord("media", { id: id, blob: blob, name: name, createdAt: existing ? existing.createdAt : Date.now() });
+      if (!/^[a-z0-9][a-z0-9-]*$/i.test(id)) throw new Error("Invalid media identifier.");
+      const { data: existing, error: lookupError } = await client.from(mediaTable)
+        .select("created_at")
+        .eq("id", id)
+        .maybeSingle();
+      if (lookupError) throw lookupError;
+      const { error: uploadError } = await client.storage.from(storageBucket)
+        .upload(id, blob, { upsert: true, contentType: blob.type || "application/octet-stream" });
+      if (uploadError) throw uploadError;
+      const createdAt = existing ? existing.created_at : new Date().toISOString();
+      const { error: saveError } = await client.from(mediaTable).upsert({
+        id: id,
+        object_path: id,
+        name: name,
+        created_at: createdAt
+      }, { onConflict: "id" });
+      if (saveError) throw saveError;
+      mediaCache.set(id, { id: id, blob: blob, name: name, createdAt: Date.parse(createdAt) || 0 });
       announceUpdate();
     },
     removeMedia: async function (id) {
-      await deleteRecord("media", id);
+      const { data: existing, error: lookupError } = await client.from(mediaTable)
+        .select("object_path")
+        .eq("id", id)
+        .maybeSingle();
+      if (lookupError) throw lookupError;
+      if (existing) {
+        const { error: storageError } = await client.storage.from(storageBucket).remove([existing.object_path]);
+        if (storageError) throw storageError;
+        const { error: deleteError } = await client.from(mediaTable).delete().eq("id", id);
+        if (deleteError) throw deleteError;
+      }
+      mediaCache.delete(id);
       announceUpdate();
     },
     resetMedia: async function () {
-      const db = await openDatabase();
-      await new Promise((resolve, reject) => {
-        const transaction = db.transaction("media", "readwrite");
-        transaction.objectStore("media").clear();
-        transaction.oncomplete = resolve;
-        transaction.onerror = () => reject(transaction.error || new Error("Could not clear saved media."));
-        transaction.onabort = () => reject(transaction.error || new Error("Clearing saved media was cancelled."));
-      });
+      const { data, error } = await client.from(mediaTable).select("id, object_path");
+      if (error) throw error;
+      if (data.length) {
+        const { error: storageError } = await client.storage.from(storageBucket)
+          .remove(data.map(record => record.object_path));
+        if (storageError) throw storageError;
+        const { error: deleteError } = await client.from(mediaTable)
+          .delete()
+          .in("id", data.map(record => record.id));
+        if (deleteError) throw deleteError;
+      }
+      mediaCache.clear();
       announceUpdate();
     },
+    signIn: async function (email, password) {
+      const { data, error } = await client.auth.signInWithPassword({ email: email, password: password });
+      if (error) throw error;
+      return data.user;
+    },
+    signOut: async function () {
+      const { error } = await client.auth.signOut();
+      if (error) throw error;
+    },
+    getSession: async function () {
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      return data.session;
+    },
+    isAdmin: async function () {
+      const { data, error } = await client.rpc("is_site_admin");
+      if (error) throw error;
+      return data === true;
+    },
     subscribe: function (callback) {
-      if (!("BroadcastChannel" in window)) return;
-      if (!channel) channel = new BroadcastChannel("birthday-world-content");
-      channel.addEventListener("message", event => {
-        if (event.data && event.data.type === "content-updated") callback();
-      });
+      if ("BroadcastChannel" in window) {
+        if (!broadcastChannel) broadcastChannel = new BroadcastChannel("birthday-world-content");
+        broadcastChannel.addEventListener("message", event => {
+          if (event.data && event.data.type === "content-updated") {
+            mediaCache.clear();
+            callback();
+          }
+        });
+      }
+      if (!realtimeChannel) {
+        const notify = payload => refreshFromRemote(callback, payload);
+        realtimeChannel = client.channel("birthday-world-updates")
+          .on("postgres_changes", { event: "*", schema: "public", table: "site_content" }, notify)
+          .on("postgres_changes", { event: "*", schema: "public", table: mediaTable }, notify)
+          .subscribe((status, error) => {
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+              console.error("Could not subscribe to live site updates.", error || status);
+            }
+          });
+      }
     }
   };
 

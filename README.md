@@ -13,16 +13,20 @@ You can also open `index.html` directly in a browser. Live Server is recommended
 ## Personalize the relationship quiz
 Use the Admin studio to add, remove, and edit quiz questions and answers. The correct answer is selected from the answer list. Upload custom correct- and wrong-answer stickers there; the wrong sticker is shared across incorrect answers.
 
-## Local admin studio
-Open `admin.html` through the same local server as `index.html` to manage the site without editing source files. On first use, create an admin ID and password; the public birthday site itself never asks for a login. The studio can change welcome and final-note text, memory captions and photos, quiz questions, the birthday question, gift message, and background music.
+## Shared admin studio
+Admin changes are stored in Supabase and shared with all site visitors. Visitors can view the site; only an account granted the admin role can edit it. The Page 2 gallery and flashback slideshow use the bundled photos in `assests/` by default, and background music defaults to `assests/song.mp3`. Mobile browsers start the song after the first user interaction to comply with autoplay restrictions.
 
-The Page 2 gallery and flashback slideshow use the bundled photos in `assests/` by default, including on devices with no browser-local Admin Studio data. Background music defaults to `assests/song.mp3`; mobile browsers start it after the first user interaction to comply with autoplay restrictions. Keep this folder and its relative paths when publishing to GitHub Pages. You can still upload Page 2 photos, camera-roll slideshow photos, and an MP3 directly in Admin Studio; these uploads override the defaults in that browser only. Set the soundtrack's start and end points in Admin Studio to play just the section you want. Drag each photo preview and use its zoom slider to adjust how it fits its frame; the live preview shows the crop used on the site.
+Before publishing the shared editor:
+1. Run the SQL in `supabase-setup.sql` from your Supabase project's SQL Editor.
+2. In Supabase Authentication, create the admin user, then run the admin-grant statement at the end of the SQL file using that user's email.
+3. Keep the publishable key in `supabase-config.js`. It is intended for browser use; never put a `service_role` or secret key in this project. The SQL enables row-level security so visitors can read public site data but only authorized admins can change it.
+4. Keep `assests/` and its relative paths when publishing to GitHub Pages.
+
+Open `admin.html` to sign in with the authorized Supabase account. The studio can change text, memory captions and photos, quiz content, the birthday question, gift message, and background music. Uploaded files are shared through Supabase Storage. Realtime updates refresh other open site tabs. Set the soundtrack's start and end points in Admin Studio to play just the section you want. Drag each photo preview and use its zoom slider to adjust how it fits its frame.
 
 The final-note editor also has a **Flashback camera roll** section: add multiple photos for the animated strip, remove individual images, and choose one global speed—Fast, Gentle, or Slow—for the entire slideshow. Save changes to apply the selected speed. With no custom camera-roll photos, the strip reuses the four Page 2 memories and their bundled defaults.
 
-If the admin login in a browser profile does not match, use **Reset admin login for this browser** on the login screen and create the credentials again. This resets only that browser's login; saved site edits and media are preserved.
-
-Admin settings and uploaded media are stored in this browser using IndexedDB. They update the birthday site in this browser only and do not write files back to the project or publish changes to GitHub Pages. Keep using the same browser and site address to see them. This static, client-side admin login is only a convenience and is not secure against someone who can access the browser or project files.
+Admin accounts and site roles are managed in Supabase Authentication and the `site_admins` table, not by a browser-local password. The former IndexedDB/localStorage data is not automatically transferred; upload any local-only edits or media again after the Supabase setup is complete.
 
 ## Publish with GitHub Pages (optional)
 1. Create a GitHub repository.
@@ -37,7 +41,7 @@ Important: if you publish it, the photos and site files are public to anyone who
 - Animated welcome page with pink dreamy styling.
 - Five in-page chapters with smooth transitions: welcome, memories, games, birthday surprises, and a final birthday note.
 - Responsive layouts and touch-friendly controls for phone portrait and landscape screens.
-- Bundled memory photos served as static assets, with optional browser-local photo and music uploads managed in Admin Studio.
+- Bundled memory photos and music served as static assets, with optional shared photo and music uploads managed in Admin Studio.
 - Click-to-open photo memory cards.
 - Catch-the-hearts game.
 - Relationship quiz with editable sample questions.

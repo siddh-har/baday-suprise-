@@ -11,6 +11,10 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="site-data.js"></script>
+  <script src="admin.js" defer></script>
 </head>
 <body class="admin-page">
   <div class="ambient" aria-hidden="true"></div>
@@ -21,16 +25,15 @@
 
   <main class="admin-shell">
     <section id="authPanel" class="admin-panel glass">
-      <p class="eyebrow">Private editing on this browser</p>
-      <h1 id="authTitle">Admin studio</h1>
-      <p id="authIntro" class="admin-lead">Create an admin ID and password to manage your birthday site on this browser.</p>
+      <p class="eyebrow">Authorized admin access</p>
+      <h1 id="authTitle">Admin sign in</h1>
+      <p id="authIntro" class="admin-lead">Sign in with the email and password for an authorized admin account.</p>
       <form id="authForm" class="admin-form">
-        <label>Admin ID<input id="adminId" name="adminId" autocomplete="username" required minlength="3"></label>
-        <label>Password<input id="adminPassword" name="adminPassword" type="password" autocomplete="current-password" required minlength="8"></label>
-        <button id="authSubmit" class="primary-button" type="submit">Create admin access</button>
-        <button id="resetLoginButton" class="text-button reset-login-button" type="button" hidden>Reset admin login for this browser</button>
+        <label>Admin email<input id="adminId" name="email" type="email" autocomplete="username" required></label>
+        <label>Password<input id="adminPassword" name="password" type="password" autocomplete="current-password" required></label>
+        <button id="authSubmit" class="primary-button" type="submit">Sign in</button>
       </form>
-      <p class="security-note">This static-site login is only a local convenience. It cannot protect content from someone with access to this browser or its files. Your admin ID, password hash, edits, photos, and song stay in this browser.</p>
+      <p class="security-note">Admin access is verified by Supabase. Visitors can view the site but cannot edit it.</p>
       <p id="authStatus" class="admin-status" role="status" aria-live="polite"></p>
     </section>
 
@@ -39,13 +42,13 @@
         <div>
           <p class="eyebrow">Your birthday website, your way</p>
           <h1>Admin studio</h1>
-          <p class="admin-lead">Edit the words, memories, music, and games. Save changes to update the birthday site in this browser.</p>
+          <p class="admin-lead">Edit the words, memories, music, and games. Changes are shared with visitors after saving.</p>
         </div>
         <button id="logoutButton" class="text-button" type="button">Lock admin</button>
       </div>
 
       <div class="admin-notice" role="note">
-        <strong>Browser-local mode:</strong> edits are visible in this browser only. They do not update GitHub Pages or other visitors’ devices. Keep the same browser and site address to see your saved changes.
+        <strong>Shared site:</strong> changes save to Supabase and update the live site for visitors. Only authorized admins can edit.
       </div>
 
       <form id="contentForm" class="admin-form">
@@ -63,7 +66,7 @@
         <section class="admin-section glass">
           <p class="eyebrow">Page two · memories</p>
           <h2>Photos and captions</h2>
-          <p class="section-help">Bundled memory photos appear by default on the public site. Upload an image here to override one in this browser, then drag it in the preview and adjust its zoom to fit the frame. Removing a saved photo restores its bundled default.</p>
+          <p class="section-help">Bundled memory photos appear by default. Upload an image to replace one for all visitors, then drag it in the preview and adjust its zoom to fit the frame. Removing an uploaded photo restores its bundled default.</p>
           <div id="photoEditors" class="photo-editors"></div>
         </section>
 
@@ -131,7 +134,7 @@
         <section class="admin-section glass">
           <p class="eyebrow">Soundtrack</p>
           <h2>Background music</h2>
-          <p class="section-help">The bundled default song plays unless you choose an MP3 override (up to 25 MB). An uploaded song is saved only in this browser.</p>
+          <p class="section-help">The bundled default song plays unless you choose an MP3 override (up to 25 MB). An uploaded song is shared with all visitors.</p>
           <div class="media-controls">
             <label class="file-picker">Choose an MP3<input id="musicFile" type="file" accept="audio/mpeg,.mp3"></label>
             <span id="musicStatus" class="media-status">Using the bundled default song.</span>
@@ -162,7 +165,5 @@
     </section>
   </main>
 
-  <script src="site-data.js"></script>
-  <script src="admin.js"></script>
 </body>
 </html>
